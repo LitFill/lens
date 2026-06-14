@@ -8,21 +8,21 @@ pub struct lens<s, a>
   setter : (s, a) -> s
 
 // Get the value focused by the lens.
-pub fun view(s : s, l : lens<s, a>) : a
+pub inline fun view(s : s, l : lens<s, a>) : a
   (l.getter)(s)
 
 // Set the value focused by the lens.
-pub fun set(s : s, l : lens<s, a>, value : a) : s
+pub inline fun set(s : s, l : lens<s, a>, value : a) : s
   (l.setter)(s, value)
 
 // Modify the value focused by the lens using a function.
-pub fun over(s : s, l : lens<s, a>, f : (a) -> e a) : e s
+pub inline fun over(s : s, l : lens<s, a>, f : (a) -> e a) : e s
   val current = (l.getter)(s)
   val updated = f(current)
   (l.setter)(s, updated)
 
 // Compose two lenses.
-pub fun compose(l1 : lens<a, b>, l2 : lens<b, c>) : lens<a, c>
+pub inline fun compose(l1 : lens<a, b>, l2 : lens<b, c>) : lens<a, c>
   fun get(a) (l2.getter)((l1.getter)(a))
   fun set(a, c)
     val b = (l1.getter)(a)
@@ -31,17 +31,17 @@ pub fun compose(l1 : lens<a, b>, l2 : lens<b, c>) : lens<a, c>
   Lens(get, set)
 
 // Right-associative composition operator.
-pub fun (.:)(l1 : lens<a, b>, l2 : lens<b, c>) : lens<a, c>
+pub inline fun (.:)(l1 : lens<a, b>, l2 : lens<b, c>) : lens<a, c>
   compose(l1, l2)
 
 // Identity lens.
-pub fun id() : lens<a, a>
-  Lens(fn(x) x, fn(_, x) x)
+pub inline fun id() : lens<a, a>
+  Lens(fn(x) x) fn(_, x) x
 
 // Lens targeting the first element of a tuple.
-pub fun t1() : lens<(a, b), a>
-  Lens(fst, fn((_, b), new-a) (new-a, b))
+pub inline fun t1() : lens<(a, b), a>
+  Lens(fst) fn((_, b), new-a) (new-a, b)
 
 // Lens targeting the second element of a tuple.
-pub fun t2() : lens<(a, b), b>
-  Lens(snd, fn((a, _), new-b) (a, new-b))
+pub inline fun t2() : lens<(a, b), b>
+  Lens(snd) fn((a, _), new-b) (a, new-b)
